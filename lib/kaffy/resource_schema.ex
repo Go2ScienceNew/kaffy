@@ -301,7 +301,16 @@ defmodule Kaffy.ResourceSchema do
   def filter_fields(_), do: nil
 
   def field_type(_schema, {_, type}), do: type
-  def field_type(schema, field), do: schema.__changeset__() |> Map.get(field, :string)
+
+  def field_type(schema, field),
+    do: schema.__changeset__() |> Map.get(field, :string) |> normalize_type()
+
+  # Ecto 3.12 changed parameterized types from {:parameterized, mod, params}
+  # to {:parameterized, {mod, params}}. Kaffy matches on the older shape.
+  @doc false
+  def normalize_type({:parameterized, {mod, params}}), do: {:parameterized, mod, params}
+  def normalize_type({:array, type}), do: {:array, normalize_type(type)}
+  def normalize_type(type), do: type
   # def field_type(schema, field), do: schema.__schema__(:type, field)
 
   def get_map_fields(schema) do
