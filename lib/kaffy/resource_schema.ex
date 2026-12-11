@@ -157,7 +157,6 @@ defmodule Kaffy.ResourceSchema do
   end
 
   def kaffy_field_value(conn, schema, {field, options}) do
-    default_value = kaffy_field_value(schema, field)
     ft = case Kaffy.ResourceSchema.field_type(schema.__struct__, field) do
       {:parameterized, ft, _} -> ft
       ft -> ft
@@ -187,7 +186,7 @@ defmodule Kaffy.ResourceSchema do
         value
 
       true ->
-        default_value
+        kaffy_field_value(schema, field)
     end
   end
 
